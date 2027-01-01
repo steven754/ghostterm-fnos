@@ -1,0 +1,17 @@
+appname=ghostterm
+version=0.1.0
+display_name=GhostTerm
+desc=在飞牛桌面通过 SSH 连接本机 NAS 和远程服务器，支持多标签、分屏、主机分组、常用命令和 SFTP 文件传输。由 steven754 独立开发，终端通过 ghostty-web 使用 Ghostty 解析器。需通过 HTTPS 以管理员身份打开。
+platform=x86
+source=thirdparty
+maintainer=steven754
+maintainer_url=https://github.com/steven754/ghostterm-fnos
+distributor=steven754
+distributor_url=https://github.com/steven754
+desktop_uidir=ui
+desktop_applaunchname=ghostterm.main
+os_min_version=1.2.0401
+micro_app=true
+ctl_stop=true
+checkport=false
+changelog=首次发布本地测试版，支持密码和私钥登录、主机指纹验证、tmux 会话、SFTP 和三种配色。

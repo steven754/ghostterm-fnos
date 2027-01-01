@@ -1,0 +1,38 @@
+#!/bin/bash
+set -eu
+umask 077
+cd "${TRIM_APPDEST:?}"
+pidfile="${TRIM_PKGVAR:?}/ghostterm.pid"
+running() {
+    test -s "$pidfile" || return 1
+    pid=$(cat "$pidfile")
+    [[ $pid =~ ^[1-9][0-9]*$ ]] && kill -0 "$pid" 2>/dev/null && [[ "/proc/$pid/exe" -ef ./ghostterm ]]
+}
+case "${1:-}" in
+    start)
+        if running; then test -S app.sock; exit; fi
+        # The service checks for a live listener before removing a stale socket.
+        ./ghostterm >> "$TRIM_PKGVAR/ghostterm.log" 2>&1 </dev/null &
+        echo $! > "$pidfile"
+        for i in {1..200}; do
+            sleep 0.1
+            running || exit 1
+            if test -S app.sock; then exit 0; fi
+        done
+        if running; then kill -TERM "$pid"; fi
+        exit 1
+        ;;
+    stop)
+        if running; then kill -TERM "$pid"; fi
+        for i in {1..120}; do
+            if ! running; then rm -f "$pidfile"; exit 0; fi
+            sleep 0.1
+        done
+        exit 1
+        ;;
+    status)
+        if running && test -S app.sock; then exit 0; fi
+        exit 3
+        ;;
+    *) exit 1 ;;
+esac

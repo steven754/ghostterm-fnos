@@ -1,0 +1,14 @@
+{
+  ".url": {
+    "ghostterm.main": {
+      "title": "GhostTerm",
+      "icon": "images/ghostterm_{0}.png",
+      "type": "iframe",
+      "protocol": "",
+      "gatewayPrefix": "/app/ghostterm",
+      "gatewaySocket": "app.sock",
+      "url": "/app/ghostterm",
+      "allUsers": false
+    }
+  }
+}

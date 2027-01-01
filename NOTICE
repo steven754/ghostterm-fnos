@@ -1,0 +1,10 @@
+GhostTerm is an independent SSH client for fnOS. It is not an official
+Ghostty, Coder or fnOS distribution.
+
+The terminal uses ghostty-web by Coder (https://github.com/coder/ghostty-web)
+and the Ghostty VT parser by Mitchell Hashimoto and Ghostty contributors
+(https://github.com/ghostty-org/ghostty). Both are MIT licensed.
+The original GhostTerm artwork is independent of Ghostty's branding.
+JetBrains Mono is bundled under the SIL Open Font License.
+Frontend dependencies are pinned in package-lock.json. Backend dependencies
+and their versions are recorded in go.mod and go.sum.

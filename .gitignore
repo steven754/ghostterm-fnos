@@ -1,0 +1,17 @@
+node_modules/
+web/build/*
+!web/build/.keep
+dist/
+release/
+out/
+.env*
+*.key
+*.pem
+*.crt
+*.db*
+*.sqlite*
+*.fpk
+*.log
+*.sock
+.DS_Store
+/ghostterm
