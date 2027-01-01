@@ -1,2 +1,6 @@
 #!/bin/bash
+set -eu
+if [ "${wizard_delete_data:-keep}" = "delete" ] && [ -n "${TRIM_PKGVAR:-}" ]; then
+  case "$TRIM_PKGVAR" in */@appdata/ghostterm|*/@appdata/ghostterm/*) rm -rf -- "$TRIM_PKGVAR"/* ;; esac
+fi
 exit 0

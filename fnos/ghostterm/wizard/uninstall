@@ -1,0 +1,1 @@
+[{"stepTitle": "卸载 GhostTerm", "items": [{"field": "wizard_delete_data", "type": "radio", "label": "应用数据处理", "initValue": "keep", "options": [{"label": "保留数据（主机资料与设置保留，重装可恢复）", "value": "keep"}, {"label": "删除数据（删除主机资料与设置，不可恢复）", "value": "delete"}]}, {"type": "tips", "helpText": "默认保留数据。登录凭据不落盘保存。"}]}]
