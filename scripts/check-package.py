@@ -33,7 +33,9 @@ with tarfile.open(file) as fpk:
                                for stage in ("install", "config", "upgrade", "uninstall")
                                for action in ("init", "callback")}
     check_entries(fpk, commands | {"manifest", "ICON.PNG", "ICON_256.PNG", "app.tgz",
-                                   "config/resource", "config/privilege"})
+                                   "config/resource", "config/privilege", "wizard/uninstall",
+                                   "META-INF/checksums.json", "META-INF/developer.crt",
+                                   "META-INF/signature.json"})
     for item in commands:
         assert fpk.getmember(item).mode & 0o111, item
         assert read(fpk, item) == (base / item).read_bytes()
@@ -56,6 +58,7 @@ with tarfile.open(fileobj=payload) as app:
     config = json.loads(read(app, "ui/config"))[".url"]["ghostterm.main"]
     assert config["url"] == config["gatewayPrefix"] == "/app/ghostterm"
     assert config["gatewaySocket"] == "app.sock" and config["allUsers"] is False
+    assert config["control"]["accessPerm"] == "readonly"
     assert config["type"] == "iframe" and "port" not in config
     for size, png in icons.items():
         assert png[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", png[16:24]) == (size, size)

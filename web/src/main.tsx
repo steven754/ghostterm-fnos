@@ -346,7 +346,7 @@ function App() {
             }}
           >
             <Settings />
-            设置<small>v0.1.0</small>
+            设置<small>v0.1.1</small>
           </button>
         </footer>
       </aside>

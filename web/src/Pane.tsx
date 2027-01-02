@@ -115,8 +115,7 @@ export function Pane({
   const onOutput = useRef<null | (() => void)>(null);
   const ctrlRef = useRef(false),
     attempt = useRef(0),
-    match = useRef(-1),
-    chosen = useRef<File | null>(null);
+    match = useRef(-1);
   const title = h.name || h.host || '新连接';
   const target = h.user + '@' + (h.host.includes(':') ? '[' + h.host + ']' : h.host) + ':' + h.port;
   useEffect(() => {
@@ -165,7 +164,6 @@ export function Pane({
     term.current = null;
     fitter.current = null;
     el.current?.replaceChildren();
-    chosen.current = null;
     ctrlRef.current = false;
   }
   function back() {
@@ -302,16 +300,14 @@ export function Pane({
     const form = e.currentTarget,
       ws = sock.current;
     const data = new FormData(form);
-    const secret =
-      h.auth === 'key' ? String(data.get('key') || '') : String(data.get('password') || '');
+    const secret = String(data.get('password') || '');
     if (!secret) return;
     if (ws?.readyState !== 1) {
       back();
       return;
     }
-    ws.send(JSON.stringify({ type: 'auth', secret, phrase: String(data.get('phrase') || '') }));
+    ws.send(JSON.stringify({ type: 'auth', secret }));
     form.reset();
-    chosen.current = null;
     setStatus('connecting');
   }
   function find(direction: number) {
@@ -474,7 +470,7 @@ export function Pane({
                   </form>
                   <div className="hint">
                     <ShieldCheck />
-                    先验证主机指纹，密码和私钥不保存
+                    先验证主机指纹，密码不保存
                   </div>
                 </>
               ) : (
@@ -534,42 +530,7 @@ export function Pane({
                   )}
                   {status === 'auth' && (
                     <form onSubmit={login} autoComplete="off">
-                      {h.auth === 'password' ? (
-                        <Secret field="password" label="SSH 密码" />
-                      ) : (
-                        <>
-                          <label>
-                            SSH 私钥
-                            <textarea
-                              name="key"
-                              rows={4}
-                              maxLength={65536}
-                              required
-                              spellCheck={false}
-                              autoComplete="off"
-                              placeholder="粘贴私钥或选择本地文件"
-                            />
-                          </label>
-                          <input
-                            type="file"
-                            aria-label="选择私钥文件"
-                            onChange={async (e) => {
-                              const file = e.target.files?.[0],
-                                form = e.target.form;
-                              if (!file || !form) return;
-                              if (file.size > 65536) {
-                                alert('私钥不能超过 64 KiB');
-                                return;
-                              }
-                              chosen.current = file;
-                              const s = await file.text();
-                              if (chosen.current === file)
-                                (form.elements.namedItem('key') as HTMLTextAreaElement).value = s;
-                            }}
-                          />
-                          <Secret field="phrase" label="私钥口令（可选）" />
-                        </>
-                      )}
+                      <Secret field="password" label="SSH 密码" />
                       <div className="form-actions">
                         <button type="button" className="secondary" onClick={back}>
                           取消

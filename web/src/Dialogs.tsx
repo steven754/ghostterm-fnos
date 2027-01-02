@@ -253,7 +253,7 @@ export function Dialogs({ dialog, close, state, save, insert, forget }: Props) {
         {!Object.keys(state.pins).length && <p>连接时确认的 SSH 主机指纹会显示在这里。</p>}
       </div>
       {err}
-      <h3>GhostTerm · v0.1.0</h3>
+      <h3>GhostTerm · v0.1.1</h3>
       <p>
         steven754 独立开发的 fnOS SSH 客户端。终端通过 ghostty-web 使用 Ghostty 的解析器，与 Ghostty
         官方发行版相互独立。

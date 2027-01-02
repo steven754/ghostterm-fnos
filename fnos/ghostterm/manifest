@@ -1,5 +1,5 @@
 appname=ghostterm
-version=0.1.0
+version=0.1.1
 display_name=GhostTerm
 desc=在飞牛桌面通过 SSH 连接本机 NAS 和远程服务器，支持多标签、分屏、主机分组、常用命令和 SFTP 文件传输。由 steven754 独立开发，终端通过 ghostty-web 使用 Ghostty 解析器。需通过 HTTPS 以管理员身份打开。
 platform=x86
@@ -14,4 +14,4 @@ os_min_version=1.2.0401
 micro_app=true
 ctl_stop=true
 checkport=false
-changelog=首次发布：SSH 多标签与分屏终端，支持密码和私钥登录、主机指纹验证、tmux 会话、SFTP 文件传输、常用命令与三种配色。
+changelog=0.1.1：按审核要求移除 SSH 私钥登录，仅保留密码登录；保留多标签与分屏终端、主机指纹验证、tmux 会话、SFTP 文件传输、常用命令与三种配色。

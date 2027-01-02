@@ -28,7 +28,6 @@ type message struct {
 	Host        Host   `json:"host"`
 	Fingerprint string `json:"fingerprint"`
 	Secret      string `json:"secret"`
-	Phrase      string `json:"phrase"`
 	Cols        int    `json:"cols"`
 	Rows        int    `json:"rows"`
 }
@@ -133,36 +132,13 @@ func (g *gateway) login(w wire, uid string, h Host, raw net.Conn) (*ssh.Client, 
 			return message{}, e
 		}
 		m, e := w.read(2 * time.Minute)
-		if e != nil || m.Type != "auth" || m.Secret == "" || len(m.Secret) > 64<<10 || len(m.Phrase) > 4096 {
+		if e != nil || m.Type != "auth" || m.Secret == "" || len(m.Secret) > 4096 {
 			refusal = "登录已取消或认证超时"
 			return message{}, errors.New("login aborted")
 		}
 		return m, nil
 	}
-	var auth ssh.AuthMethod
-	if h.Auth == "key" {
-		auth = ssh.PublicKeysCallback(func() ([]ssh.Signer, error) {
-			m, e := credential()
-			if e != nil {
-				return nil, e
-			}
-			private := []byte(m.Secret)
-			defer clear(private)
-			var signer ssh.Signer
-			if m.Phrase == "" {
-				signer, e = ssh.ParsePrivateKey(private)
-			} else {
-				signer, e = ssh.ParsePrivateKeyWithPassphrase(private, []byte(m.Phrase))
-			}
-			if e != nil {
-				refusal = "私钥格式或口令有误"
-				return nil, e
-			}
-			return []ssh.Signer{signer}, nil
-		})
-	} else {
-		auth = ssh.PasswordCallback(func() (string, error) { m, e := credential(); return m.Secret, e })
-	}
+	auth := ssh.PasswordCallback(func() (string, error) { m, e := credential(); return m.Secret, e })
 	cfg := &ssh.ClientConfig{User: h.User, Auth: []ssh.AuthMethod{auth}, HostKeyCallback: func(_ string, _ net.Addr, key ssh.PublicKey) error {
 		if verified {
 			if pinned == ssh.FingerprintSHA256(key) {

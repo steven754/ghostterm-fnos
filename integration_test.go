@@ -6,7 +6,6 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"encoding/json"
-	"encoding/pem"
 	"errors"
 	"fmt"
 	"io"
@@ -131,7 +130,6 @@ func makeKey(t *testing.T) (ssh.Signer, ed25519.PrivateKey) {
 type fixture struct {
 	g       *gateway
 	web     *httptest.Server
-	key     string
 	resized chan struct{}
 	command chan string
 }
@@ -186,21 +184,10 @@ func fakePeer(t *testing.T) *fixture {
 	t.Helper()
 	g := testGateway(t)
 	host, _ := makeKey(t)
-	user, priv := makeKey(t)
-	enc, e := ssh.MarshalPrivateKeyWithPassphrase(priv, "test", []byte("fixture-only"))
-	if e != nil {
-		t.Fatal(e)
-	}
-	f := &fixture{g: g, key: string(pem.EncodeToMemory(enc)), resized: make(chan struct{}, 2), command: make(chan string, 2)}
+	f := &fixture{g: g, resized: make(chan struct{}, 2), command: make(chan string, 2)}
 	cfg := &ssh.ServerConfig{
 		PasswordCallback: func(_ ssh.ConnMetadata, p []byte) (*ssh.Permissions, error) {
 			if string(p) == "demo-only" {
-				return nil, nil
-			}
-			return nil, errors.New("refused")
-		},
-		PublicKeyCallback: func(_ ssh.ConnMetadata, p ssh.PublicKey) (*ssh.Permissions, error) {
-			if bytes.Equal(user.PublicKey().Marshal(), p.Marshal()) {
 				return nil, nil
 			}
 			return nil, errors.New("refused")
@@ -373,18 +360,16 @@ func TestRealSSH(t *testing.T) {
 		t.Fatal("SFTP mismatch")
 	}
 	w.c.CloseNow()
-	w = f.open(t, "key")
-	next(t, w, "authenticate")
-	w.send(message{Type: "auth", Secret: f.key, Phrase: "fixture-only"})
-	next(t, w, "ready")
-	w.c.CloseNow()
+	if (Host{Host: "127.0.0.1", Port: 22, User: "demo", Auth: "key"}).valid() {
+		t.Fatal("private-key auth host accepted")
+	}
 	w = f.open(t, "password")
 	next(t, w, "authenticate")
 	w.send(message{Type: "auth", Secret: "invalid-test-value"})
 	next(t, w, "error")
 	w.c.CloseNow()
 	got := localRequest(f.g, "42", "/api/profile", nil, nil).Body.String()
-	if !strings.Contains(got, fp) || strings.Contains(got, "demo-only") || strings.Contains(got, "PRIVATE KEY") {
+	if !strings.Contains(got, fp) || strings.Contains(got, "demo-only") || strings.Contains(got, "PRIVATE") {
 		t.Fatal("sensitive profile data or missing pin")
 	}
 	f.g.db.Exec("UPDATE pins SET fingerprint='replaced' WHERE uid='42'")

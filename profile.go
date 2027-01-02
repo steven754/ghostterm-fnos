@@ -74,7 +74,7 @@ func (h Host) address() string {
 func (h Host) valid() bool {
 	return validHost(h.Host) && h.Port > 0 && h.Port < 65536 &&
 		h.User != "" && clean(h.User, 128) && !strings.ContainsAny(h.User, " \t") &&
-		(h.Auth == "password" || h.Auth == "key") && (h.Tmux == "" || simple.MatchString(h.Tmux)) &&
+		h.Auth == "password" && (h.Tmux == "" || simple.MatchString(h.Tmux)) &&
 		clean(h.Name, 150) && clean(h.Group, 90) && clean(h.Note, 600)
 }
 func (p Profile) valid() bool {
@@ -103,6 +103,9 @@ func (g *gateway) profile(w http.ResponseWriter, r *http.Request, uid string) {
 	e := g.db.QueryRowContext(r.Context(), "SELECT version,data FROM profiles WHERE uid=?", uid).Scan(&prefs.Version, &data)
 	if e == nil {
 		e = json.Unmarshal([]byte(data), &prefs.Profile)
+		for i := range prefs.Profile.Hosts {
+			prefs.Profile.Hosts[i].Auth = "password"
+		}
 	}
 	if e != nil && !errors.Is(e, sql.ErrNoRows) {
 		fail(w, 500, "无法读取设置")
@@ -133,6 +136,9 @@ func (g *gateway) save(w http.ResponseWriter, r *http.Request, uid string) {
 	var req saved
 	if !decode(w, r, &req) {
 		return
+	}
+	for i := range req.Profile.Hosts {
+		req.Profile.Hosts[i].Auth = "password"
 	}
 	if !req.Profile.valid() || req.Version < 0 {
 		fail(w, 400, "请检查名称、主机、端口和命令格式")

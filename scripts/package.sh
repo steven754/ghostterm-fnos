@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local debug builds only. Signing is an independent, explicit release step.
+# Unsigned local builds by default; set FNPACK_KEY/FNPACK_CRT for signed release packages.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 pack=$(command -v "${FNPACK:-fnpack}") || { echo "Set FNPACK to the fnpack executable" >&2; exit 1; }
@@ -22,9 +22,23 @@ for arch in amd64 arm64; do
     cp -R fnos/ghostterm "$pkg"
     sed "s/^platform=.*/platform=$platform/" fnos/ghostterm/manifest > "$pkg/manifest"
     GOOS=linux GOARCH="$arch" CGO_ENABLED=0 go build -mod=readonly -trimpath -buildvcs=false -ldflags="-s -w" -o "$pkg/app/ghostterm" .
-    (cd "$work" && "$pack" build --nosign -d ghostterm)
+    if [[ -n "${FNPACK_KEY:-}" && -n "${FNPACK_CRT:-}" ]]; then
+        (cd "$work" && "$pack" build --key "$FNPACK_KEY" --cert "$FNPACK_CRT" -d ghostterm)
+        suffix="signed"
+    else
+        (cd "$work" && "$pack" build --nosign -d ghostterm)
+        suffix="local"
+    fi
     python3 scripts/check-package.py "$work/"*.fpk "$platform"
-    name="ghostterm-$version-$arch-local.fpk"
+    if [[ "$suffix" = signed ]]; then
+        name="ghostterm-$version-$platform-signed.fpk"
+    else
+        name="ghostterm-$version-$arch-local.fpk"
+    fi
     mv "$work/"*.fpk "$output/$name"
 done
-(cd "$output" && shasum -a 256 "ghostterm-$version-amd64-local.fpk" "ghostterm-$version-arm64-local.fpk" > SHA256SUMS)
+if [[ -n "${FNPACK_KEY:-}" && -n "${FNPACK_CRT:-}" ]]; then
+    (cd "$output" && shasum -a 256 "ghostterm-$version-x86-signed.fpk" "ghostterm-$version-arm-signed.fpk" > SHA256SUMS)
+else
+    (cd "$output" && shasum -a 256 "ghostterm-$version-amd64-local.fpk" "ghostterm-$version-arm64-local.fpk" > SHA256SUMS)
+fi

@@ -7,7 +7,7 @@ export type Host = {
   user: string;
   group: string;
   favorite: boolean;
-  auth: 'password' | 'key';
+  auth: 'password';
   tmux: string;
   note: string;
 };
@@ -52,6 +52,7 @@ export function normalize(h: Host): Host {
     .toLowerCase();
   return {
     ...h,
+    auth: 'password',
     host,
     user: h.user.trim(),
     group: h.group.trim(),

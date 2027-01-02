@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
-import { X, Eye, EyeOff, KeyRound, LockKeyhole } from 'lucide-react';
+import { X, Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
 import type { Host } from './model';
 
@@ -150,7 +150,7 @@ export function HostFields({
           />
         </label>
       </div>
-      <div className="cols auth-row">
+      <div className="cols">
         <label>
           用户名
           <input
@@ -166,27 +166,6 @@ export function HostFields({
             onChange={(e) => set({ user: e.target.value })}
           />
         </label>
-        <div>
-          <span className="field">认证方式</span>
-          <div className="segment">
-            <button
-              type="button"
-              aria-pressed={h.auth === 'password'}
-              onClick={() => set({ auth: 'password' })}
-            >
-              <LockKeyhole />
-              密码
-            </button>
-            <button
-              type="button"
-              aria-pressed={h.auth === 'key'}
-              onClick={() => set({ auth: 'key' })}
-            >
-              <KeyRound />
-              私钥
-            </button>
-          </div>
-        </div>
       </div>
       {more && (
         <>
